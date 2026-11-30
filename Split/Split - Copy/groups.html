@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>SplitPulse - Groups</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #FAF8F5; --card-bg: #FFFFFF; --text-main: #2C2A29; --text-muted: #736E6B;
+            --accent-sage: #4E6B58; --accent-sage-hover: #3d5445; --border-color: #EAE6DE;
+            --accent-terracotta: #C86D51;
+        }
+        * { box-sizing: border-box; }
+        html { font-size: 16px; }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            -webkit-text-size-adjust: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+        .navbar-custom { 
+            background-color: var(--card-bg); 
+            border-bottom: 1px solid var(--border-color); 
+            padding: 0.75rem 0; 
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-pills-custom { 
+            background-color: #F4F1EB; 
+            padding: 4px; 
+            border-radius: 50rem; 
+            display: inline-flex; 
+            gap: 4px; 
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nav-pills-custom .nav-link { 
+            color: var(--text-muted); 
+            font-weight: 500; 
+            font-size: 0.85rem; 
+            padding: 6px 14px; 
+            border-radius: 50rem; 
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .nav-pills-custom .nav-link.active { 
+            background-color: var(--card-bg) !important; 
+            color: var(--text-main) !important; 
+            font-weight: 600; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05); 
+        }
+        .card-custom { 
+            background-color: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 16px; 
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.015); 
+        }
+        .btn-sage { 
+            background-color: var(--accent-sage); 
+            color: white; 
+            border: none; 
+            font-weight: 600; 
+            padding: 10px 20px; 
+            border-radius: 10px; 
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+        .btn-sage:hover { 
+            background-color: var(--accent-sage-hover); 
+            color: white; 
+        }
+        .avatar-circle { 
+            width: 36px; 
+            height: 36px; 
+            background-color: #F0EFEA; 
+            color: var(--text-main); 
+            font-weight: 700; 
+            font-size: 0.9rem; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border-radius: 50%; 
+            flex-shrink: 0;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 991.98px) {
+            .navbar-custom .container { padding: 0 1rem; }
+            .nav-pills-custom .nav-link { font-size: 0.8rem; padding: 5px 12px; }
+            .btn-sage { padding: 8px 16px; font-size: 0.9rem; }
+        }
+        
+        @media (max-width: 767.98px) {
+            html { font-size: 14px; }
+            .d-flex.justify-content-between.align-items-center.mb-4 { 
+                flex-direction: column; 
+                gap: 1rem; 
+                align-items: flex-start !important;
+                padding: 0 1rem;
+            }
+            .navbar-custom { padding: 0.5rem 0; }
+            .navbar-custom .container { padding: 0 0.75rem; }
+            .nav-pills-custom { width: 100%; }
+            .nav-pills-custom .nav-link { 
+                flex: 1; 
+                text-align: center; 
+                padding: 8px 4px; 
+                font-size: 0.8rem;
+            }
+            .btn-sage { width: 100%; padding: 12px; font-size: 1rem; }
+            .card-custom { border-radius: 12px; }
+            .card.card-custom.p-4 { padding: 1rem !important; }
+            .container.my-4 { padding: 0 0.75rem; }
+            .modal-dialog { margin: 0.5rem; max-width: calc(100% - 1rem); }
+            .modal-content.card-custom.p-3 { padding: 1rem; }
+            .modal-lg { max-width: calc(100% - 1rem); }
+            #membersContainer .row.g-2 { flex-direction: column; }
+            #membersContainer .col-6, #membersContainer .col-5, #membersContainer .col-1 { width: 100% !important; max-width: 100%; }
+            #membersContainer .col-1 { display: flex; justify-content: flex-end; padding-top: 0.5rem; }
+        }
+        
+        @media (max-width: 575.98px) {
+            html { font-size: 13px; }
+            h3.fw-bold.mb-1 { font-size: 1.1rem; }
+            h4 { font-size: 1rem; }
+            .avatar-circle { width: 32px; height: 32px; font-size: 0.8rem; }
+            .form-select.form-select-lg { padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+            .btn-sage { padding: 14px; font-size: 1rem; }
+            #createGroupModal .modal-body { padding: 0.5rem; }
+            .member-row { gap: 0.5rem !important; }
+        }
+        
+        /* Touch target improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .nav-pills-custom .nav-link { padding: 10px 16px; }
+            .btn-sage { padding: 14px 24px; }
+            .form-select, .form-control { min-height: 44px; }
+        }
+        
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-color: #000;
+                --text-muted: #333;
+            }
+        }
+        
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navbar Header Example -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <div class="avatar-circle bg-success text-white px-2 py-1 rounded">S</div>
+        <div>
+            <h6 class="mb-0 fw-bold">SplitPulse</h6>
+            <small class="text-muted">Dashboard</small>
+        </div>
+    </div>
+    
+    <!-- Navigation Links & Logout Button -->
+    <div class="d-flex align-items-center">
+        <!-- ADD THE LOGOUT BUTTON HERE -->
+        <button class="btn btn-outline-danger btn-sm ms-3" onclick="handleLogout()">Logout</button>
+    </div>
+</div>
+
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <div class="d-flex align-items-center gap-2">
+                <div class="p-2 rounded-3 text-white fw-bold d-flex align-items-center justify-content-center" style="background-color: var(--accent-sage); width: 38px; height: 38px;"><span>S</span></div>
+                <div><h6 class="mb-0 fw-bold">SplitPulse</h6><small class="text-muted" style="font-size: 0.75rem;">Shared Expenses</small></div>
+            </div>
+            <div class="w-100 justify-content-center">
+                <ul class="nav nav-pills nav-pills-custom w-100">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="expenses.html">Expenses</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="groups.html">Groups</a></li>
+                </ul>
+            </div>
+            <div class="d-lg-none w-100 mt-2"><button class="btn btn-sage shadow-sm w-100" data-bs-toggle="modal" data-bs-target="#createGroupModal">+ Create Group</button></div>
+            <div class="d-none d-lg-block"><button class="btn btn-sage shadow-sm" data-bs-toggle="modal" data-bs-target="#createGroupModal">+ Create Group</button></div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <div class="card card-custom p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="fw-bold mb-1">Active & Inactive Groups</h3>
+                    <p class="text-muted mb-0">Manage your shared spaces, toggle status, and view balances.</p>
+                </div>
+                <button class="btn btn-sage" data-bs-toggle="modal" data-bs-target="#createGroupModal">+ Create Group</button>
+            </div>
+        </div>
+        
+        <div class="row g-4" id="groupsGrid"></div>
+    </div>
+
+    <!-- Create Group Modal -->
+    <div class="modal fade" id="createGroupModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content card-custom p-3">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Create New Group & Members</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Group Name</label>
+                        <input type="text" id="groupNameInput" class="form-control" placeholder="e.g., Goa Trip">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Status</label>
+                        <select id="groupStatusInput" class="form-select">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Group Members & Token Amounts</h6>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addMemberRow()">+ Add Member</button>
+                    </div>
+
+                    <!-- Container where member rows are added dynamically -->
+                    <div id="membersContainer" class="d-flex flex-column gap-2 mb-3">
+                        <div class="row g-2 member-row align-items-center">
+                            <div class="col-6">
+                                <input type="text" class="form-control member-name" placeholder="Member Name (e.g. Rahul)">
+                            </div>
+                            <div class="col-5">
+                                <input type="number" class="form-control member-token" placeholder="Token Amount (₹)" oninput="calculateTotalTokenSum()">
+                            </div>
+                            <div class="col-1 text-center">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.row').remove(); calculateTotalTokenSum();">×</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded border mb-3 d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Total Group Token Sum:</span>
+                        <span class="fw-bold text-success fs-5" id="previewTotalToken">₹0</span>
+                    </div>
+
+                    <button type="button" class="btn btn-sage w-100 py-2" onclick="saveNewGroup()">Create Group</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==========================================
+        // USER-SCOPED STORAGE HELPER
+        // ==========================================
+        function getStorageKeys(userId) {
+            return {
+                groups: `splitpulse_groups_${userId}`,
+                expenses: `splitpulse_expenses_${userId}`
+            };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => { 
+            const currentUser = JSON.parse(localStorage.getItem('splitpulse_current_user'));
+            if (!currentUser) {
+                window.location.href = 'signin.html';
+                return;
+            }
+            const keys = getStorageKeys(currentUser.id);
+            loadGroups(keys); 
+        });
+
+        // Updated asynchronous function to save group and members to MySQL via FastAPI
+        async function saveNewGroup() {
+    const name = document.getElementById('groupNameInput').value.trim();
+    const status = document.getElementById('groupStatusInput')?.value || 'Active';
+
+    if (!name) { 
+        alert('Please enter a group name.'); 
+        return; 
+    }
+
+    const currentUser = JSON.parse(localStorage.getItem('splitpulse_current_user'));
+    if (!currentUser) {
+        alert('Please sign in first.');
+        window.location.href = 'signin.html';
+        return;
+    }
+
+    const keys = getStorageKeys(currentUser.id);
+    let members = [];
+    let rawBalance = 0;
+
+    // Correctly select all member rows inside the modal
+    document.querySelectorAll('#createGroupModal .member-row').forEach(row => {
+        const mNameInput = row.querySelector('.member-name');
+        const mTokenInput = row.querySelector('.member-token');
+        
+        if (mNameInput) {
+            const mName = mNameInput.value.trim();
+            const mToken = mTokenInput ? parseFloat(mTokenInput.value) || 0 : 0;
+            if (mName) {
+                members.push({ name: mName, token: mToken });
+                rawBalance += mToken; // Sum up tokens for the net balance
+            }
+        }
+    });
+
+    // Fallback if no rows filled
+    if (members.length === 0) {
+        members.push({ name: currentUser.username, token: 0 });
+    }
+
+    const groupPayload = {
+        name: name,
+        status: status,
+        created_by: currentUser.id,
+        members: members
+    };
+
+    try {
+        const response = await fetch('http://127.0.0.1:8000/api/groups', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(groupPayload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            let groups = JSON.parse(localStorage.getItem(keys.groups)) || [];
+            groups.push({
+                id: data.group_id,
+                name: name,
+                status: status,
+                membersCount: members.length,
+                rawBalance: rawBalance, // Save calculated token sum here
+                members: members
+            });
+            localStorage.setItem(keys.groups, JSON.stringify(groups));
+
+            alert('Group created successfully!');
+            
+            const modalElement = document.getElementById('createGroupModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalElement);
+            if (modalInstance) modalInstance.hide();
+
+            location.reload();
+        } else {
+            alert('Error: ' + (data.detail || 'Could not create group'));
+        }
+    } catch (error) {
+        console.error('Backend connection error:', error);
+        alert('Could not connect to FastAPI backend server.');
+    }
+}
+
+        function toggleGroupStatus(index) {
+            const currentUser = JSON.parse(localStorage.getItem('splitpulse_current_user'));
+            if (!currentUser) return;
+            const keys = getStorageKeys(currentUser.id);
+            
+            let groups = JSON.parse(localStorage.getItem(keys.groups)) || [];
+            if (groups[index]) {
+                groups[index].status = groups[index].status === 'Active' ? 'Inactive' : 'Active';
+                localStorage.setItem(keys.groups, JSON.stringify(groups));
+                loadGroups(keys);
+            }
+        }
+
+        async function deleteGroup(index) {
+            const currentUser = JSON.parse(localStorage.getItem('splitpulse_current_user'));
+            if (!currentUser) return;
+            const keys = getStorageKeys(currentUser.id);
+            
+            let groups = JSON.parse(localStorage.getItem(keys.groups)) || [];
+            const group = groups[index];
+            const groupName = group.name;
+            const groupId = group.id;
+
+            if (confirm(`Are you sure you want to delete the group "${groupName}"?`)) {
+                // Delete from MySQL backend first
+                try {
+                    const response = await fetch(`http://127.0.0.1:8000/api/groups/${groupId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        alert('Failed to delete from server: ' + (errData.detail || 'Unknown error'));
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Error deleting group from backend:', error);
+                    alert('Could not connect to FastAPI server.');
+                    return;
+                }
+
+                // Delete from localStorage
+                groups.splice(index, 1);
+                localStorage.setItem(keys.groups, JSON.stringify(groups));
+                
+                // Clean up expenses associated with this deleted group
+                let expenses = JSON.parse(localStorage.getItem(keys.expenses)) || [];
+                expenses = expenses.filter(e => e.group !== groupName);
+                localStorage.setItem(keys.expenses, JSON.stringify(expenses));
+
+                loadGroups(keys);
+            }
+        }
+
+        function loadGroups(keys) {
+            const grid = document.getElementById('groupsGrid');
+            if (!grid) return;
+
+            let groups = JSON.parse(localStorage.getItem(keys.groups)) || [];
+
+            grid.innerHTML = '';
+            if (groups.length === 0) {
+                grid.innerHTML = `<p class="text-muted text-center py-4">No groups created yet. Click "+ Create Group" to start.</p>`;
+                return;
+            }
+
+            groups.forEach((g, idx) => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4';
+                
+                // Ensure rawBalance parses correctly as a number
+                let balanceVal = g.rawBalance !== undefined ? parseFloat(g.rawBalance) : 0;
+                const balanceClass = balanceVal < 0 ? 'text-danger' : 'text-success';
+                const badgeClass = (g.status || 'Active') === 'Active' ? 'bg-success text-white' : 'bg-secondary text-white';
+
+                let memberDetails = g.members && g.members.length > 0 
+                    ? g.members.map(m => `${m.name} (₹${m.token || 0})`).join(', ') 
+                    : 'No members added';
+
+                const currentUser = JSON.parse(localStorage.getItem('splitpulse_current_user'));
+                const userKeys = getStorageKeys(currentUser.id);
+
+                col.innerHTML = `
+                    <div class="card card-custom p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h4 class="fw-bold mb-0">${g.name}</h4>
+                                <span class="badge ${badgeClass}">${g.status || 'Active'}</span>
+                            </div>
+                            <p class="text-muted small mb-2"><strong>Members:</strong> ${memberDetails}</p>
+                            <div class="pt-2 border-top">
+                                <span class="text-muted small d-block">Token Net Balance:</span>
+                                <h5 class="fw-bold ${balanceClass}">
+                                    ₹${balanceVal.toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-top d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-secondary w-50" onclick="toggleGroupStatus(${idx})">Toggle Status</button>
+                            <button class="btn btn-sm btn-outline-danger w-50" onclick="deleteGroup(${idx})">Delete Group</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            });
+        }
+
+        function addMemberRow() {
+            const container = document.getElementById('membersContainer');
+            if (!container) return;
+
+            const row = document.createElement('div');
+            row.className = 'row g-2 member-row align-items-center mb-2';
+            row.innerHTML = `
+                <div class="col-6">
+                    <input type="text" class="form-control member-name" placeholder="Member Name">
+                </div>
+                <div class="col-5">
+                    <input type="number" class="form-control member-token" placeholder="Token Amount (₹)" oninput="calculateTotalTokenSum()">
+                </div>
+                <div class="col-1 text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.row').remove(); calculateTotalTokenSum();">×</button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function calculateTotalTokenSum() {
+            let total = 0;
+            document.querySelectorAll('.member-token').forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+            const preview = document.getElementById('previewTotalToken');
+            if (preview) {
+                preview.textContent = `₹${total.toLocaleString('en-IN')}`;
+            }
+        }
+
+        // Logout Handler Function
+        function handleLogout() {
+            localStorage.removeItem('splitpulse_current_user');
+            window.location.href = 'signin.html';
+        }
+    </script>
+</body>
+</html>
